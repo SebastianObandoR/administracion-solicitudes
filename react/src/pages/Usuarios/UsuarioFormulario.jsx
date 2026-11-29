@@ -6,6 +6,7 @@ import ModuleHeader from "../../components/ui/ModuleHeader";
 import ModulePanel from "../../components/ui/ModulePanel";
 import { getUsuarioById, createUsuario, updateUsuario } from "../../services/usuarioService";
 import { logout } from "../../services/authService";
+import "../../styles/usuarios.css";
 
 const datosIniciales = {
   nombreUsuario: "",
@@ -168,8 +169,8 @@ function UsuarioFormulario() {
   }
 
   return (
-    <form className="crud-page" onSubmit={guardarUsuario} noValidate>
-      <ModuleHeader title={editar ? "Editar usuario" : "Nuevo usuario"}>
+    <form className="crud-page usuarios-page" onSubmit={guardarUsuario} noValidate>
+      <ModuleHeader>
         <ActionButton icon="bi-arrow-left" round title="Volver al listado" disabled={guardando} onClick={() => navigate("/usuarios")} />
         <ActionButton icon="bi-floppy" round title="Guardar" type="submit" disabled={guardando} />
       </ModuleHeader>
