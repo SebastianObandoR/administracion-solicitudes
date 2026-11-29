@@ -38,7 +38,7 @@ public sealed class UsuarioRepository : IUsuarioRepository
         var total = await connection.ExecuteScalarAsync<int>(
             "SELECT COUNT(*) FROM usuarios;", transaction: transaction);
         var usuarios = (await connection.QueryAsync<UsuarioRespuesta>(
-            $"SELECT {ColumnasPublicas} FROM usuarios ORDER BY nombre_usuario, id_usuario LIMIT @Cantidad OFFSET @Offset;",
+            $"SELECT {ColumnasPublicas} FROM usuarios ORDER BY id_usuario DESC LIMIT @Cantidad OFFSET @Offset;",
             new { Cantidad = tamanoPagina, Offset = (long)(pagina - 1) * tamanoPagina }, transaction)).AsList();
         await RegistrarBitacoraAsync(connection, transaction, idUsuarioEjecutor,
             "CONSULT", "El usuario consulta usuarios");
