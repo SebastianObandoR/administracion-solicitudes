@@ -4,6 +4,7 @@ function DataTable({
   rows,
   keyField = "id",
   loading = false,
+  rowClassName = "",
   emptyMessage = "No hay registros disponibles."
 }) {
   return (
@@ -38,7 +39,10 @@ function DataTable({
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={row[keyField]}>
+              <tr
+                key={row[keyField]}
+                className={typeof rowClassName === "function" ? rowClassName(row) : rowClassName}
+              >
                 {columns.map((column) => (
                   <td key={column.key}>
                     {column.render

@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import BrandLogo from "./BrandLogo";
 
 const modulos = [
-  { nombre: "Solicitudes", icono: "bi-file-earmark-text" },
+  { nombre: "Solicitudes", icono: "bi-file-earmark-text", ruta: "/solicitudes" },
   { nombre: "Usuarios", icono: "bi-people", ruta: "/usuarios" },
   {
     nombre: "Representantes",

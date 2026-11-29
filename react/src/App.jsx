@@ -14,6 +14,8 @@ import Representantes from "./pages/Representantes/Representantes";
 import RepresentanteFormulario from "./pages/Representantes/RepresentanteFormulario";
 import Usuarios from "./pages/Usuarios/Usuarios";
 import UsuarioFormulario from "./pages/Usuarios/UsuarioFormulario";
+import Solicitudes from "./pages/Solicitudes/Solicitudes";
+import SolicitudFormulario from "./pages/Solicitudes/SolicitudFormulario";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 import { getAccessToken } from "./services/authService";
@@ -75,6 +77,9 @@ function App() {
             <Route path="/usuarios" element={<Usuarios />} />
             <Route path="/usuarios/nuevo" element={<UsuarioFormulario />} />
             <Route path="/usuarios/editar/:id" element={<UsuarioFormulario />} />
+            <Route path="/solicitudes" element={<Solicitudes />} />
+            <Route path="/solicitudes/nuevo" element={<SolicitudFormulario />} />
+            <Route path="/solicitudes/editar/:id" element={<SolicitudFormulario />} />
           </Route>
         </Route>
 
