@@ -5,7 +5,11 @@ function TablePagination({
   totalCount,
   totalPages,
   onPageChange,
-  onPageSizeChange
+  onPageSizeChange,
+  pageSizeOptions = [5, 10, 20],
+  disabled = false,
+  showRecordCount = true,
+  showPageSizeSelector = true
 }) {
   const paginas = Math.max(1, totalPages);
   const inicio = totalCount === 0 ? 0 : (pageNumber - 1) * pageSize + 1;
@@ -22,29 +26,34 @@ function TablePagination({
   }
 
   return (
-    <div className="crud-pagination">
-      <div className="crud-pagination-info">
-        Mostrando {inicio} - {fin} de {totalCount} registros
-      </div>
+    <div className={`crud-pagination ${showRecordCount ? "" : "justify-content-end"}`}>
+      {showRecordCount && (
+        <div className="crud-pagination-info">
+          Mostrando {inicio} - {fin} de {totalCount} registros
+        </div>
+      )}
 
       <div className="crud-pagination-controls">
-        <select
-          className="form-select form-select-sm"
-          value={pageSize}
-          onChange={(event) =>
-            onPageSizeChange(Number(event.target.value))
-          }
-          aria-label="Registros por pagina"
-        >
-          <option value={5}>5 registros</option>
-          <option value={10}>10 registros</option>
-          <option value={20}>20 registros</option>
-        </select>
+        {showPageSizeSelector && (
+          <select
+            className="form-select form-select-sm"
+            value={pageSize}
+            disabled={disabled}
+            onChange={(event) =>
+              onPageSizeChange(Number(event.target.value))
+            }
+            aria-label="Registros por pagina"
+          >
+            {pageSizeOptions.map((cantidad) => (
+              <option key={cantidad} value={cantidad}>{cantidad} registros</option>
+            ))}
+          </select>
+        )}
 
         <button
           type="button"
           className="crud-page-button"
-          disabled={pageNumber === 1}
+          disabled={disabled || pageNumber === 1}
           onClick={() => onPageChange(pageNumber - 1)}
           aria-label="Pagina anterior"
         >
@@ -55,6 +64,7 @@ function TablePagination({
           <button
             type="button"
             key={numero}
+            disabled={disabled}
             className={`crud-page-button ${pageNumber === numero ? "active" : ""}`}
             onClick={() => onPageChange(numero)}
           >
@@ -65,7 +75,7 @@ function TablePagination({
         <button
           type="button"
           className="crud-page-button"
-          disabled={pageNumber >= paginas}
+          disabled={disabled || pageNumber >= paginas}
           onClick={() => onPageChange(pageNumber + 1)}
           aria-label="Pagina siguiente"
         >

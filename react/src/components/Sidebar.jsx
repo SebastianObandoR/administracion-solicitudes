@@ -4,7 +4,7 @@ import BrandLogo from "./BrandLogo";
 
 const modulos = [
   { nombre: "Solicitudes", icono: "bi-file-earmark-text" },
-  { nombre: "Usuarios", icono: "bi-people" },
+  { nombre: "Usuarios", icono: "bi-people", ruta: "/usuarios" },
   {
     nombre: "Representantes",
     icono: "bi-person-vcard",

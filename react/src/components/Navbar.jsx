@@ -6,7 +6,13 @@ function Navbar({ usuario, onLogout, onToggleMenu }) {
 
   let titulo = "Inicio";
 
-  if (location.pathname === "/estados") {
+  if (location.pathname === "/usuarios") {
+    titulo = "Usuarios";
+  } else if (location.pathname === "/usuarios/nuevo") {
+    titulo = "Nuevo usuario";
+  } else if (location.pathname.startsWith("/usuarios/editar/")) {
+    titulo = "Editar usuario";
+  } else if (location.pathname === "/estados") {
     titulo = "Estados de solicitudes";
   } else if (location.pathname === "/estados/nuevo") {
     titulo = "Nuevo estado";

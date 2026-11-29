@@ -21,6 +21,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IBitacoraRepository, BitacoraRepository>();
@@ -103,6 +105,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseMiddleware<UsuarioErrorMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseCors("React");
 app.UseAuthentication();
@@ -122,5 +126,6 @@ app.MapGet("/", () =>
 app.MapLoginEndpoints();
 app.MapEstadoSolicitudEndpoints();
 app.MapRepresentanteEndpoints();
+app.MapUsuarioEndpoints();
 
 app.Run();

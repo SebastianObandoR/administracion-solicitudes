@@ -1,0 +1,16 @@
+.usuarios-page .crud-table {
+  min-width: 900px;
+}
+
+.usuarios-page .crud-row-actions {
+  gap: 8px;
+}
+
+.usuarios-page .usuario-selector-estado {
+  width: 130px;
+  min-height: 36px;
+}
+
+.usuarios-page .crud-pagination-controls {
+  margin-inline: auto;
+}
