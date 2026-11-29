@@ -4,7 +4,6 @@ using System.Text.Json;
 
 namespace AdministracionSolicitudes.API;
 
-// Acotado a USR4: no altera el manejo de errores de los módulos del compañero.
 public sealed class UsuarioErrorMiddleware
 {
     private readonly RequestDelegate _next;
@@ -26,6 +25,15 @@ public sealed class UsuarioErrorMiddleware
         try
         {
             await _next(context);
+
+            if (context.Response.StatusCode == StatusCodes.Status400BadRequest
+                && !context.Response.HasStarted)
+            {
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados e intente de nuevo."
+                });
+            }
         }
         catch (Exception exception) when (!context.Response.HasStarted)
         {
@@ -35,11 +43,10 @@ public sealed class UsuarioErrorMiddleware
                     ? solicitudInvalida.StatusCode : StatusCodes.Status400BadRequest;
                 context.Response.Clear();
                 context.Response.StatusCode = estado;
-                await context.Response.WriteAsJsonAsync(new { mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados." });
+                await context.Response.WriteAsJsonAsync(new { mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados e intente de nuevo." });
                 return;
             }
 
-            // No guardar el body, contraseñas, SQL ni mensajes del driver que puedan incluir valores.
             var detalleTecnico = exception is DbException errorDatos
                 ? $"USR4: {exception.GetType().Name}; código {errorDatos.ErrorCode}."
                 : $"USR4: {exception.GetType().Name}.";
