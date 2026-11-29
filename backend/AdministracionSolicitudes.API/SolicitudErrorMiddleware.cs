@@ -24,6 +24,15 @@ public sealed class SolicitudErrorMiddleware
         try
         {
             await _next(context);
+
+            if (context.Response.StatusCode == StatusCodes.Status400BadRequest
+                && !context.Response.HasStarted)
+            {
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados e intente de nuevo."
+                });
+            }
         }
         catch (Exception exception) when (!context.Response.HasStarted)
         {
@@ -33,7 +42,7 @@ public sealed class SolicitudErrorMiddleware
                     ? solicitudInvalida.StatusCode : StatusCodes.Status400BadRequest;
                 context.Response.Clear();
                 context.Response.StatusCode = estado;
-                await context.Response.WriteAsJsonAsync(new { mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados." });
+                await context.Response.WriteAsJsonAsync(new { mensaje = "La solicitud no tiene un formato válido. Revise los datos enviados e intente de nuevo." });
                 return;
             }
 
