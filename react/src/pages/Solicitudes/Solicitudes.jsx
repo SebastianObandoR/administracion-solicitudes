@@ -122,17 +122,24 @@ function Solicitudes() {
 
   const columns = [
     { key: "consecutivoOficio", header: "Consecutivo", width: "13%" },
-    { key: "titulo", header: "Título", width: "22%" },
-    { key: "nombreRepresentante", header: "Representante", width: "20%" },
+    { key: "titulo", header: "Título", width: "19%" },
+    { key: "nombreRepresentante", header: "Representante", width: "18%" },
     { key: "nombreEstado", header: "Estado", width: "11%" },
     { key: "fechaIngreso", header: "Fecha ingreso", width: "11%", render: (solicitud) => mostrarFecha(solicitud.fechaIngreso) },
     { key: "fechaRespuesta", header: "Fecha respuesta", width: "11%", render: (solicitud) => mostrarFecha(solicitud.fechaRespuesta) },
     {
       key: "acciones",
       header: "Acciones",
-      width: "12%",
+      width: "17%",
       render: (solicitud) => (
         <div className="crud-row-actions">
+          <ActionButton
+            icon="bi-list-check"
+            round
+            title={`Desglose de ${solicitud.consecutivoOficio}`}
+            disabled={operando || cargando}
+            onClick={() => navigate(`/solicitudes/${solicitud.idSolicitud}/desgloses`)}
+          />
           <ActionButton
             icon="bi-pencil-square"
             round

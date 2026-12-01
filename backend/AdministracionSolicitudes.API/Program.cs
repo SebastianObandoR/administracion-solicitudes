@@ -25,6 +25,10 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<ISolicitudRepository, SolicitudRepository>();
 builder.Services.AddScoped<ISolicitudService, SolicitudService>();
+builder.Services.AddScoped<IDesgloseSolicitudRepository, DesgloseSolicitudRepository>();
+builder.Services.AddScoped<IDesgloseSolicitudService, DesgloseSolicitudService>();
+builder.Services.AddScoped<IReporteFacturacionRepository, ReporteFacturacionRepository>();
+builder.Services.AddScoped<IReporteFacturacionService, ReporteFacturacionService>();
 builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IBitacoraRepository, BitacoraRepository>();
@@ -131,5 +135,7 @@ app.MapEstadoSolicitudEndpoints();
 app.MapRepresentanteEndpoints();
 app.MapUsuarioEndpoints();
 app.MapSolicitudEndpoints();
+app.MapDesgloseSolicitudEndpoints();
+app.MapReporteFacturacionEndpoints();
 
 app.Run();

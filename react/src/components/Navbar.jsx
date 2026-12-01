@@ -8,6 +8,14 @@ function Navbar({ usuario, onLogout, onToggleMenu }) {
 
   if (location.pathname === "/solicitudes") {
     titulo = "Solicitudes";
+  } else if (/^\/solicitudes\/\d+\/desgloses$/.test(location.pathname)) {
+    titulo = "Desgloses de solicitud";
+  } else if (/^\/solicitudes\/\d+\/desgloses\/nuevo$/.test(location.pathname)) {
+    titulo = "Nuevo desglose";
+  } else if (/^\/solicitudes\/\d+\/desgloses\/editar\//.test(location.pathname)) {
+    titulo = "Editar desglose";
+  } else if (location.pathname === "/reportes/facturacion") {
+    titulo = "Facturacion mensual";
   } else if (location.pathname === "/solicitudes/nuevo") {
     titulo = "Nueva solicitud";
   } else if (location.pathname.startsWith("/solicitudes/editar/")) {

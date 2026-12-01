@@ -15,7 +15,7 @@ const modulos = [
     icono: "bi-diagram-3",
     ruta: "/estados"
   },
-  { nombre: "Facturacion mensual", icono: "bi-bar-chart" },
+  { nombre: "Facturacion mensual", icono: "bi-bar-chart", ruta: "/reportes/facturacion" },
   { nombre: "Tareas por usuario", icono: "bi-person-lines-fill" },
   { nombre: "Tareas por solicitud", icono: "bi-card-checklist" }
 ];

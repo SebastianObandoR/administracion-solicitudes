@@ -16,6 +16,9 @@ import Usuarios from "./pages/Usuarios/Usuarios";
 import UsuarioFormulario from "./pages/Usuarios/UsuarioFormulario";
 import Solicitudes from "./pages/Solicitudes/Solicitudes";
 import SolicitudFormulario from "./pages/Solicitudes/SolicitudFormulario";
+import Desgloses from "./pages/Desgloses/Desgloses";
+import DesgloseFormulario from "./pages/Desgloses/DesgloseFormulario";
+import FacturacionMensual from "./pages/Reportes/FacturacionMensual";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 import { getAccessToken } from "./services/authService";
@@ -80,6 +83,10 @@ function App() {
             <Route path="/solicitudes" element={<Solicitudes />} />
             <Route path="/solicitudes/nuevo" element={<SolicitudFormulario />} />
             <Route path="/solicitudes/editar/:id" element={<SolicitudFormulario />} />
+            <Route path="/solicitudes/:id/desgloses" element={<Desgloses />} />
+            <Route path="/solicitudes/:id/desgloses/nuevo" element={<DesgloseFormulario />} />
+            <Route path="/solicitudes/:id/desgloses/editar/:mes/:anio" element={<DesgloseFormulario />} />
+            <Route path="/reportes/facturacion" element={<FacturacionMensual />} />
           </Route>
         </Route>
 
