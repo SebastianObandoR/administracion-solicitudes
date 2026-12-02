@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -18,6 +17,8 @@ import Solicitudes from "./pages/Solicitudes/Solicitudes";
 import SolicitudFormulario from "./pages/Solicitudes/SolicitudFormulario";
 import Desgloses from "./pages/Desgloses/Desgloses";
 import DesgloseFormulario from "./pages/Desgloses/DesgloseFormulario";
+import Tareas from "./pages/Tareas/Tareas";
+import TareaFormulario from "./pages/Tareas/TareaFormulario";
 import FacturacionMensual from "./pages/Reportes/FacturacionMensual";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
@@ -86,6 +87,9 @@ function App() {
             <Route path="/solicitudes/:id/desgloses" element={<Desgloses />} />
             <Route path="/solicitudes/:id/desgloses/nuevo" element={<DesgloseFormulario />} />
             <Route path="/solicitudes/:id/desgloses/editar/:mes/:anio" element={<DesgloseFormulario />} />
+            <Route path="/solicitudes/:id/tareas" element={<Tareas />} />
+            <Route path="/solicitudes/:id/tareas/nuevo" element={<TareaFormulario />} />
+            <Route path="/solicitudes/:id/tareas/editar/:idTarea" element={<TareaFormulario />} />
             <Route path="/reportes/facturacion" element={<FacturacionMensual />} />
           </Route>
         </Route>

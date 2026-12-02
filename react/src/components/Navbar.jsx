@@ -1,4 +1,3 @@
-
 import { useLocation } from "react-router-dom";
 
 function Navbar({ usuario, onLogout, onToggleMenu }) {
@@ -14,6 +13,12 @@ function Navbar({ usuario, onLogout, onToggleMenu }) {
     titulo = "Nuevo desglose";
   } else if (/^\/solicitudes\/\d+\/desgloses\/editar\//.test(location.pathname)) {
     titulo = "Editar desglose";
+  } else if (/^\/solicitudes\/\d+\/tareas$/.test(location.pathname)) {
+    titulo = "Tareas de solicitud";
+  } else if (/^\/solicitudes\/\d+\/tareas\/nuevo$/.test(location.pathname)) {
+    titulo = "Nueva tarea";
+  } else if (/^\/solicitudes\/\d+\/tareas\/editar\//.test(location.pathname)) {
+    titulo = "Editar tarea";
   } else if (location.pathname === "/reportes/facturacion") {
     titulo = "Facturacion mensual";
   } else if (location.pathname === "/solicitudes/nuevo") {
