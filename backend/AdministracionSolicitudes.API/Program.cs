@@ -1,4 +1,3 @@
-
 using AdministracionSolicitudes.API;
 using AdministracionSolicitudes.API.Repository;
 using AdministracionSolicitudes.API.Services;
@@ -27,6 +26,8 @@ builder.Services.AddScoped<ISolicitudRepository, SolicitudRepository>();
 builder.Services.AddScoped<ISolicitudService, SolicitudService>();
 builder.Services.AddScoped<IDesgloseSolicitudRepository, DesgloseSolicitudRepository>();
 builder.Services.AddScoped<IDesgloseSolicitudService, DesgloseSolicitudService>();
+builder.Services.AddScoped<ITareaRepository, TareaRepository>();
+builder.Services.AddScoped<ITareaService, TareaService>();
 builder.Services.AddScoped<IReporteFacturacionRepository, ReporteFacturacionRepository>();
 builder.Services.AddScoped<IReporteFacturacionService, ReporteFacturacionService>();
 builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
@@ -136,6 +137,7 @@ app.MapRepresentanteEndpoints();
 app.MapUsuarioEndpoints();
 app.MapSolicitudEndpoints();
 app.MapDesgloseSolicitudEndpoints();
+app.MapTareaEndpoints();
 app.MapReporteFacturacionEndpoints();
 
 app.Run();
