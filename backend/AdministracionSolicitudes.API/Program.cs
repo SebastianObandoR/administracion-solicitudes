@@ -30,6 +30,8 @@ builder.Services.AddScoped<ITareaRepository, TareaRepository>();
 builder.Services.AddScoped<ITareaService, TareaService>();
 builder.Services.AddScoped<IReporteFacturacionRepository, ReporteFacturacionRepository>();
 builder.Services.AddScoped<IReporteFacturacionService, ReporteFacturacionService>();
+builder.Services.AddScoped<IReporteTareasUsuarioRepository, ReporteTareasUsuarioRepository>();
+builder.Services.AddScoped<IReporteTareasUsuarioService, ReporteTareasUsuarioService>();
 builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IBitacoraRepository, BitacoraRepository>();
@@ -139,5 +141,6 @@ app.MapSolicitudEndpoints();
 app.MapDesgloseSolicitudEndpoints();
 app.MapTareaEndpoints();
 app.MapReporteFacturacionEndpoints();
+app.MapReporteTareasUsuarioEndpoints();
 
 app.Run();
