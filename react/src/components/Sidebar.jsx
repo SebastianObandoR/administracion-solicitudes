@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import BrandLogo from "./BrandLogo";
 
@@ -16,7 +15,7 @@ const modulos = [
     ruta: "/estados"
   },
   { nombre: "Facturacion mensual", icono: "bi-bar-chart", ruta: "/reportes/facturacion" },
-  { nombre: "Tareas por usuario", icono: "bi-person-lines-fill" },
+  { nombre: "Tareas por usuario", icono: "bi-person-lines-fill", ruta: "/reportes/tareas-usuario" },
   { nombre: "Tareas por solicitud", icono: "bi-card-checklist" }
 ];
 
