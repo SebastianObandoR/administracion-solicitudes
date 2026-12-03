@@ -16,7 +16,7 @@ const modulos = [
   },
   { nombre: "Facturacion mensual", icono: "bi-bar-chart", ruta: "/reportes/facturacion" },
   { nombre: "Tareas por usuario", icono: "bi-person-lines-fill", ruta: "/reportes/tareas-usuario" },
-  { nombre: "Tareas por solicitud", icono: "bi-card-checklist" }
+  { nombre: "Tareas por solicitud", icono: "bi-card-checklist", ruta: "/reportes/tareas-solicitud" }
 ];
 
 function Sidebar({ abierto, cerrar }) {

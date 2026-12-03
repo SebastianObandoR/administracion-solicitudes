@@ -21,6 +21,7 @@ import Tareas from "./pages/Tareas/Tareas";
 import TareaFormulario from "./pages/Tareas/TareaFormulario";
 import FacturacionMensual from "./pages/Reportes/FacturacionMensual";
 import TareasPorUsuario from "./pages/Reportes/TareasPorUsuario";
+import TareasPorSolicitud from "./pages/Reportes/TareasPorSolicitud";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 import { getAccessToken } from "./services/authService";
@@ -93,6 +94,7 @@ function App() {
             <Route path="/solicitudes/:id/tareas/editar/:idTarea" element={<TareaFormulario />} />
             <Route path="/reportes/facturacion" element={<FacturacionMensual />} />
             <Route path="/reportes/tareas-usuario" element={<TareasPorUsuario />} />
+            <Route path="/reportes/tareas-solicitud" element={<TareasPorSolicitud />} />
           </Route>
         </Route>
 
