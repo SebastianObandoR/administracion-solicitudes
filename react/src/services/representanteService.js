@@ -1,45 +1,58 @@
+
 import axios from "axios";
-import { getAccessToken, logout } from "./authService";
+import { getAccessToken } from "./authService";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL
 });
 
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
-api.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
-    if (error.response?.status === 401) {
-      logout();
-      window.location.replace("/login");
+export const getRepresentantes = async (
+  pageNumber = 1,
+  pageSize = 10
+) => {
+  const response = await api.get("/api/representantes/page", {
+    params: {
+      pageNumber,
+      pageSize
     }
-    return Promise.reject(error);
-  },
-);
+  });
 
-const ruta = "/api/representantes";
+  return response.data;
+};
 
-export const listarRepresentantes = (pagina, signal, idRepresentante) =>
-  api.get(ruta, { params: { pagina, idRepresentante }, signal });
+export const getRepresentanteById = async (id) => {
+  const response = await api.get(`/api/representantes/${id}`);
+  return response.data;
+};
 
-export const obtenerRepresentante = (id, signal) => api.get(`${ruta}/${id}`, { signal });
+export const createRepresentante = async (nombre, correo) => {
+  const response = await api.post("/api/representantes", {
+    nombre,
+    correo
+  });
 
-export const guardarRepresentante = (input, id) =>
-  id ? api.put(`${ruta}/${id}`, input) : api.post(ruta, input);
+  return response.data;
+};
 
-export const eliminarRepresentante = (id) => api.delete(`${ruta}/${id}`);
+export const updateRepresentante = async (id, nombre, correo) => {
+  const response = await api.put(`/api/representantes/${id}`, {
+    nombre,
+    correo
+  });
 
-export function mensajesDeError(error, mensajePredeterminado) {
-  const data = error.response?.data;
-  if (data?.errors) {
-    return Object.values(data.errors).flat();
-  }
-  return [data?.mensaje ?? mensajePredeterminado];
-}
+  return response.data;
+};
+
+export const deleteRepresentante = async (id) => {
+  await api.delete(`/api/representantes/${id}`);
+};

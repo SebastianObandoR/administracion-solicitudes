@@ -1,8 +1,9 @@
-﻿
-namespace AdministracionSolicitudes.API.Services
+using AdministracionSolicitudes.API.Entities;
+
+namespace AdministracionSolicitudes.API.Services;
+
+public interface IPasswordEncryptionService
 {
-    public interface IPasswordEncryptionService
-    {
-        bool Verify(string password, string encryptedPassword, string nonce, string tag);
-    }
+    PasswordEncryptionResult Encrypt(string password);
+    bool Verify(string password, string encryptedPassword, string nonce, string tag);
 }

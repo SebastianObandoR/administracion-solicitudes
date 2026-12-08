@@ -1,87 +1,271 @@
-using System.IdentityModel.Tokens.Jwt;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using AdministracionSolicitudes.API.Entities;
 using AdministracionSolicitudes.API.Repository;
-using AdministracionSolicitudes.Repository.Implementations;
-using AdministracionSolicitudes.Repository.Interfaces;
-using AdministracionSolicitudes.Services.Implementations;
-using AdministracionSolicitudes.Services.Interfaces;
-using AdministracionSolicitudes.Services.Models;
-using SharedConnectionFactory = AdministracionSolicitudes.Repository.Data.IDbConnectionFactory;
+using AdministracionSolicitudes.API.Services;
 
 namespace AdministracionSolicitudes.API
 {
     public static class RepresentanteEndpoint
     {
-        private const string Ruta = "/api/representantes";
-        private const string NoEncontrado = "No se encontró el representante seleccionado.";
-
-        public static void AddRepresentantes(this IServiceCollection services)
+        public static void MapRepresentanteEndpoints(
+            this IEndpointRouteBuilder app)
         {
-            services.AddSingleton<SharedConnectionFactory>(provider => provider.GetRequiredService<DbConnectionFactory>());
-            services.AddScoped<IRepresentanteRepository, RepresentanteRepository>();
-            services.AddScoped<IErrorLogRepository, ErrorLogRepository>();
-            services.AddScoped<IRepresentanteService, RepresentanteService>();
-        }
-
-        public static void MapRepresentanteEndpoints(this IEndpointRouteBuilder app)
-        {
-            var group = app.MapGroup(Ruta)
+            var group = app.MapGroup("/api/representantes")
                 .WithTags("Representantes")
-                .RequireAuthorization(policy => policy.RequireAuthenticatedUser().RequireAssertion(context =>
-                    int.TryParse(context.User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var id) && id > 0));
+                .RequireAuthorization();
 
-            group.MapGet("", async (int? pagina, int? idRepresentante, ClaimsPrincipal usuario, IRepresentanteService service) =>
-                Results.Ok(await service.ObtenerPaginaAsync(pagina ?? 1, UsuarioId(usuario), idRepresentante)));
-
-            group.MapGet("/{id:int}", async (int id, ClaimsPrincipal usuario, IRepresentanteService service) =>
+            group.MapGet("/page", async (
+                ClaimsPrincipal usuario,
+                IRepresentanteService service,
+                int pageNumber = 1,
+                int pageSize = 10) =>
             {
-                var representante = await service.ObtenerPorIdAsync(id, UsuarioId(usuario));
-                return representante is null
-                    ? Results.NotFound(new { mensaje = NoEncontrado })
-                    : Results.Ok(representante);
-            });
+                if (!TryObtenerIdUsuario(usuario, out var usuarioId))
+                    return Results.Unauthorized();
 
-            group.MapPost("", async (RepresentanteInputModel input, ClaimsPrincipal usuario, IRepresentanteService service) =>
-            {
-                var (representante, errores) = await service.GuardarAsync(input, UsuarioId(usuario));
-                return representante is null
-                    ? Results.ValidationProblem(errores)
-                    : Results.Created($"{Ruta}/{representante.IdRepresentante}", new
-                    {
-                        mensaje = "Representante creado correctamente.",
-                        representante
-                    });
-            });
-
-            group.MapPut("/{id:int}", async (int id, RepresentanteInputModel input, ClaimsPrincipal usuario, IRepresentanteService service) =>
-            {
-                var (representante, errores) = await service.GuardarAsync(input, UsuarioId(usuario), id);
-                if (errores.Count > 0)
+                if (pageNumber < 1)
                 {
-                    return Results.ValidationProblem(errores);
+                    return Results.BadRequest(new
+                    {
+                        mensaje = "El numero de pagina debe ser mayor que cero."
+                    });
                 }
 
-                return representante is null
-                    ? Results.NotFound(new { mensaje = NoEncontrado })
-                    : Results.Ok(new { mensaje = "Representante actualizado correctamente.", representante });
+                if (pageSize is < 1 or > 100)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = "El tamano de pagina debe estar entre 1 y 100."
+                    });
+                }
+
+                var resultado = await service.ObtenerPaginaAsync(
+                    pageNumber,
+                    pageSize,
+                    usuarioId
+                );
+
+                return Results.Ok(resultado);
             });
 
-            group.MapDelete("/{id:int}", async (int id, ClaimsPrincipal usuario, IRepresentanteService service) =>
+            group.MapGet("/{id:int}", async (
+                int id,
+                ClaimsPrincipal usuario,
+                IRepresentanteService service) =>
             {
-                var resultado = await service.EliminarAsync(id, UsuarioId(usuario));
+                if (!TryObtenerIdUsuario(usuario, out var usuarioId))
+                    return Results.Unauthorized();
+
+                if (id <= 0)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = "Id invalido."
+                    });
+                }
+
+                var representante = await service.ObtenerPorIdAsync(
+                    id,
+                    usuarioId
+                );
+
+                if (representante is null)
+                {
+                    return Results.NotFound(new
+                    {
+                        mensaje = "Representante no encontrado."
+                    });
+                }
+
+                return Results.Ok(representante);
+            });
+
+            group.MapPost("", async (
+                Representante input,
+                ClaimsPrincipal usuario,
+                IRepresentanteService service) =>
+            {
+                if (!TryObtenerIdUsuario(usuario, out var usuarioId))
+                    return Results.Unauthorized();
+
+                var error = ValidarRepresentante(input);
+
+                if (error is not null)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = error
+                    });
+                }
+
+                var representante = new Representante
+                {
+                    Nombre = input.Nombre,
+                    Correo = input.Correo
+                };
+
+                var creado = await service.CrearAsync(
+                    representante,
+                    usuarioId
+                );
+
+                if (!creado)
+                {
+                    return Results.Conflict(new
+                    {
+                        mensaje = "Ya existe un representante con ese correo."
+                    });
+                }
+
+                return Results.Created(
+                    $"/api/representantes/{representante.IdRepresentante}",
+                    representante
+                );
+            });
+
+            group.MapPut("/{id:int}", async (
+                int id,
+                Representante input,
+                ClaimsPrincipal usuario,
+                IRepresentanteService service) =>
+            {
+                if (!TryObtenerIdUsuario(usuario, out var usuarioId))
+                    return Results.Unauthorized();
+
+                if (id <= 0)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = "Id invalido."
+                    });
+                }
+
+                var error = ValidarRepresentante(input);
+
+                if (error is not null)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = error
+                    });
+                }
+
+                var representante = new Representante
+                {
+                    IdRepresentante = id,
+                    Nombre = input.Nombre,
+                    Correo = input.Correo
+                };
+
+                var resultado = await service.ActualizarAsync(
+                    representante,
+                    usuarioId
+                );
+
                 return resultado switch
                 {
-                    EliminarRepresentanteResultado.Eliminado => Results.Ok(new { mensaje = "Representante eliminado correctamente." }),
-                    EliminarRepresentanteResultado.TieneSolicitudes => Results.Conflict(new
+                    ActualizarRepresentanteResultado.Actualizado =>
+                        Results.Ok(representante),
+
+                    ActualizarRepresentanteResultado.NoEncontrado =>
+                        Results.NotFound(new
+                        {
+                            mensaje = "Representante no encontrado."
+                        }),
+
+                    ActualizarRepresentanteResultado.CorreoDuplicado =>
+                        Results.Conflict(new
+                        {
+                            mensaje = "Ya existe un representante con ese correo."
+                        }),
+
+                    _ => Results.Problem(
+                        "No se pudo actualizar el representante."
+                    )
+                };
+            });
+
+            group.MapDelete("/{id:int}", async (
+                int id,
+                ClaimsPrincipal usuario,
+                IRepresentanteService service) =>
+            {
+                if (!TryObtenerIdUsuario(usuario, out var usuarioId))
+                    return Results.Unauthorized();
+
+                if (id <= 0)
+                {
+                    return Results.BadRequest(new
                     {
-                        mensaje = "No se puede eliminar un registro con datos relacionados."
-                    }),
-                    _ => Results.NotFound(new { mensaje = NoEncontrado })
+                        mensaje = "Id invalido."
+                    });
+                }
+
+                var resultado = await service.EliminarAsync(
+                    id,
+                    usuarioId
+                );
+
+                return resultado switch
+                {
+                    EliminarRepresentanteResultado.Eliminado =>
+                        Results.NoContent(),
+
+                    EliminarRepresentanteResultado.NoEncontrado =>
+                        Results.NotFound(new
+                        {
+                            mensaje = "Representante no encontrado."
+                        }),
+
+                    EliminarRepresentanteResultado.TieneSolicitudes =>
+                        Results.Conflict(new
+                        {
+                            mensaje = "El representante tiene solicitudes relacionadas y no puede eliminarse."
+                        }),
+
+                    _ => Results.Problem(
+                        "No se pudo eliminar el representante."
+                    )
                 };
             });
         }
 
-        private static int UsuarioId(ClaimsPrincipal usuario) =>
-            int.Parse(usuario.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+        private static bool TryObtenerIdUsuario(
+            ClaimsPrincipal usuario,
+            out int usuarioId)
+        {
+            return int.TryParse(
+                usuario.FindFirst("sub")?.Value,
+                out usuarioId
+            ) && usuarioId > 0;
+        }
+
+        private static string? ValidarRepresentante(
+            Representante representante)
+        {
+            representante.Nombre =
+                representante.Nombre?.Trim() ?? string.Empty;
+
+            representante.Correo =
+                representante.Correo?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(representante.Nombre))
+                return "El nombre es requerido.";
+
+            if (representante.Nombre.Length > 150)
+                return "El nombre no puede superar los 150 caracteres.";
+
+            if (string.IsNullOrWhiteSpace(representante.Correo))
+                return "El correo es requerido.";
+
+            if (representante.Correo.Length > 150)
+                return "El correo no puede superar los 150 caracteres.";
+
+            if (!new EmailAddressAttribute().IsValid(representante.Correo))
+                return "Ingrese un correo electronico valido.";
+
+            return null;
+        }
     }
 }

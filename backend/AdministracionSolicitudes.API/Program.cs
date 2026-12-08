@@ -1,4 +1,3 @@
-
 using AdministracionSolicitudes.API;
 using AdministracionSolicitudes.API.Repository;
 using AdministracionSolicitudes.API.Services;
@@ -22,7 +21,33 @@ builder.Services.AddOpenApi();
 builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddSingleton<IDbConnectionFactory>(services => services.GetRequiredService<DbConnectionFactory>());
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<ISolicitudRepository, SolicitudRepository>();
+builder.Services.AddScoped<ISolicitudService, SolicitudService>();
+builder.Services.AddScoped<IDesgloseSolicitudRepository, DesgloseSolicitudRepository>();
+builder.Services.AddScoped<IDesgloseSolicitudService, DesgloseSolicitudService>();
+builder.Services.AddScoped<ITareaRepository, TareaRepository>();
+builder.Services.AddScoped<ITareaService, TareaService>();
+builder.Services.AddScoped<IReporteFacturacionRepository, ReporteFacturacionRepository>();
+builder.Services.AddScoped<IReporteFacturacionService, ReporteFacturacionService>();
+builder.Services.AddScoped<IReporteTareasUsuarioRepository, ReporteTareasUsuarioRepository>();
+builder.Services.AddScoped<IReporteTareasUsuarioService, ReporteTareasUsuarioService>();
+builder.Services.AddScoped<IReporteTareasSolicitudRepository, ReporteTareasSolicitudRepository>();
+builder.Services.AddScoped<IReporteTareasSolicitudService, ReporteTareasSolicitudService>();
+builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
+builder.Services.AddScoped<IBitacoraRepository, BitacoraRepository>();
+builder.Services.AddScoped<IBitacoraService, BitacoraService>();
+
+builder.Services.AddScoped<IEstadoSolicitudRepository, EstadoSolicitudRepository>();
+builder.Services.AddScoped<IEstadoSolicitudService, EstadoSolicitudService>();
+
+
+builder.Services.AddScoped<IRepresentanteRepository, RepresentanteRepository>();
+builder.Services.AddScoped<IRepresentanteService, RepresentanteService>();
+
+
 builder.Services.AddSingleton<IPasswordEncryptionService, PasswordEncryptionService>();
 builder.Services.AddSingleton<IJwtService, JwtService>();
 builder.Services.AddRepresentantes();
@@ -93,6 +118,9 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseMiddleware<UsuarioErrorMiddleware>();
+app.UseMiddleware<SolicitudErrorMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseCors("React");
 app.UseAuthentication();
@@ -110,6 +138,14 @@ app.MapGet("/", () =>
 .WithTags("General");
 
 app.MapLoginEndpoints();
+app.MapEstadoSolicitudEndpoints();
 app.MapRepresentanteEndpoints();
+app.MapUsuarioEndpoints();
+app.MapSolicitudEndpoints();
+app.MapDesgloseSolicitudEndpoints();
+app.MapTareaEndpoints();
+app.MapReporteFacturacionEndpoints();
+app.MapReporteTareasUsuarioEndpoints();
+app.MapReporteTareasSolicitudEndpoints();
 
 app.Run();

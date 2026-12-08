@@ -1,176 +1,230 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import ActionButton from "../../components/ui/ActionButton";
+import DataTable from "../../components/ui/DataTable";
+import TablePagination from "../../components/ui/TablePagination";
+import ModuleHeader from "../../components/ui/ModuleHeader";
+import ModulePanel from "../../components/ui/ModulePanel";
 import {
-  eliminarRepresentante,
-  listarRepresentantes,
-  mensajesDeError,
+  getRepresentantes,
+  deleteRepresentante
 } from "../../services/representanteService";
+import { logout } from "../../services/authService";
 
 function Representantes() {
-  const { state } = useLocation();
   const navigate = useNavigate();
-  const [consulta, setConsulta] = useState(() => ({ pagina: 1, alta: state?.alta }));
-  const [resultado, setResultado] = useState(null);
+
+  const [representantes, setRepresentantes] = useState([]);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [eliminando, setEliminando] = useState(false);
-  const altaMostrada = useRef(false);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    if (state?.alta) {
-      navigate("/representantes", { replace: true });
-    }
-  }, [navigate, state]);
+    let activo = true;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    listarRepresentantes(consulta.pagina, controller.signal, consulta.alta?.idRepresentante)
-      .then((data) => {
-        if (controller.signal.aborted) return;
+    const cargarRepresentantes = async () => {
+      setLoading(true);
 
-        const ultimaPagina = Math.max(1, data.totalPaginas);
-        if (data.pagina > ultimaPagina) {
-          setConsulta({ pagina: ultimaPagina, alta: consulta.alta });
-        } else {
-          setResultado(data);
+      try {
+        const resultado = await getRepresentantes(
+          pageNumber,
+          pageSize
+        );
+
+        if (!activo) return;
+
+        setRepresentantes(resultado.items ?? []);
+        setTotalCount(resultado.totalCount ?? 0);
+        setTotalPages(resultado.totalPages ?? 0);
+        setError("");
+
+        const ultimaPagina = Math.max(
+          1,
+          resultado.totalPages ?? 0
+        );
+
+        if (pageNumber > ultimaPagina) {
+          setPageNumber(ultimaPagina);
         }
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted) {
-          setError(mensajesDeError(err, "No se pudieron cargar los representantes.")[0]);
+      } catch (err) {
+        if (!activo) return;
+
+        if (err.response?.status === 401) {
+          logout();
+          navigate("/login", {
+            replace: true,
+            state: { motivo: "sinSesion" }
+          });
+          return;
         }
-      });
 
-    return () => controller.abort();
-  }, [consulta]);
+        setError("No se pudieron cargar los representantes.");
+        setRepresentantes([]);
+      } finally {
+        if (activo) {
+          setLoading(false);
+        }
+      }
+    };
 
-  useEffect(() => {
-    if (resultado && consulta.alta && !altaMostrada.current) {
-      altaMostrada.current = true;
-      Swal.fire({ icon: "success", text: consulta.alta.mensaje, confirmButtonText: "Aceptar" });
-    }
-  }, [consulta.alta, resultado]);
+    cargarRepresentantes();
 
-  function cargarPagina(pagina, alta) {
-    setResultado(null);
-    setError("");
-    setConsulta({ pagina, alta });
-  }
+    return () => {
+      activo = false;
+    };
+  }, [pageNumber, pageSize, revision, navigate]);
 
-  async function confirmarEliminacion(id) {
-    setEliminando(true);
+  const cambiarPagina = (pagina) => {
+    setPageNumber(pagina);
+  };
+
+  const cambiarTamanoPagina = (tamano) => {
+    setPageSize(tamano);
+    setPageNumber(1);
+  };
+
+  const eliminarRepresentante = async (representante) => {
+    const confirmacion = await Swal.fire({
+      title: "Eliminar representante",
+      text: `Desea eliminar a ${representante.nombre}?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Eliminar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#287d7b",
+      cancelButtonColor: "#6c757d"
+    });
+
+    if (!confirmacion.isConfirmed) return;
+
     try {
-      const confirmacion = await Swal.fire({
-        title: "Confirmar eliminación",
-        text: "¿Realmente desea eliminar el elemento seleccionado?",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Sí",
-        cancelButtonText: "No",
-        focusCancel: true,
-      });
-      if (!confirmacion.isConfirmed) return;
+      await deleteRepresentante(representante.idRepresentante);
 
-      const { mensaje } = await eliminarRepresentante(id);
-      cargarPagina(resultado.pagina);
-      await Swal.fire({ icon: "success", text: mensaje, confirmButtonText: "Aceptar" });
+      await Swal.fire({
+        icon: "success",
+        title: "Representante eliminado",
+        text: "El representante fue eliminado correctamente.",
+        confirmButtonColor: "#287d7b"
+      });
+
+      setRevision((actual) => actual + 1);
     } catch (err) {
-      const [mensaje] = mensajesDeError(err, "No se pudo eliminar el representante.");
-      await Swal.fire({ icon: "error", text: mensaje, confirmButtonText: "Aceptar" });
-    } finally {
-      setEliminando(false);
+      if (err.response?.status === 401) {
+        logout();
+        navigate("/login", {
+          replace: true,
+          state: { motivo: "sinSesion" }
+        });
+        return;
+      }
+
+      const mensaje =
+        err.response?.data?.mensaje ??
+        "No se pudo eliminar el representante.";
+
+      await Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: mensaje,
+        confirmButtonColor: "#287d7b"
+      });
     }
-  }
+  };
+
+  const columns = [
+    {
+      key: "idRepresentante",
+      header: "Identificador",
+      width: "18%"
+    },
+    {
+      key: "nombre",
+      header: "Nombre",
+      width: "28%"
+    },
+    {
+      key: "correo",
+      header: "Correo electronico",
+      width: "34%"
+    },
+    {
+      key: "acciones",
+      header: "Acciones",
+      width: "20%",
+      render: (representante) => (
+        <div className="crud-row-actions">
+          <ActionButton
+            icon="bi-pencil-square"
+            round
+            title="Editar"
+            onClick={() =>
+              navigate(
+                `/representantes/editar/${representante.idRepresentante}`
+              )
+            }
+          />
+
+          <ActionButton
+            icon="bi-trash"
+            round
+            title="Eliminar"
+            onClick={() =>
+              eliminarRepresentante(representante)
+            }
+          />
+        </div>
+      )
+    }
+  ];
 
   return (
-    <section className="mantenimiento" aria-labelledby="titulo-representantes">
-      <div className="cabecera-mantenimiento">
-        <h1 id="titulo-representantes">Administracion de Representantes</h1>
-        <Link className="boton-nuevo" to="/representantes/nuevo" aria-label="Nuevo representante">
-          <i className="bi bi-file-earmark-plus-fill" aria-hidden="true" />
-          <span>Nuevo</span>
-        </Link>
-      </div>
+    <div className="crud-page">
+      <ModuleHeader title="Administracion de Representantes">
+        <ActionButton
+          icon="bi-file-earmark-plus"
+          onClick={() => navigate("/representantes/nuevo")}
+        >
+          Nuevo
+        </ActionButton>
+      </ModuleHeader>
 
-      <div className="panel-informacion">
-        <div className="titulo-panel">Informacion</div>
-        <div className="contenedor-tabla">
-          {error && (
-            <div role="alert">
-              <p className="mb-2">{error}</p>
-              <button type="button" className="boton-nuevo" onClick={() => cargarPagina(consulta.pagina, consulta.alta)}>
-                Reintentar
-              </button>
-            </div>
-          )}
-          {!resultado && !error && <p role="status">Cargando representantes…</p>}
+      <ModulePanel title="Informacion">
+        {error && (
+          <div className="alert alert-danger d-flex justify-content-between align-items-center gap-3">
+            <span>{error}</span>
 
-          {resultado && (
-            <table className="tabla-mantenimiento">
-              <thead>
-                <tr>
-                  <th scope="col">Nombre</th>
-                  <th scope="col">Email</th>
-                  <th scope="col" className="columna-acciones">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resultado.representantes.length === 0 && (
-                  <tr><td colSpan={3} className="sin-registros">No hay representantes para mostrar.</td></tr>
-                )}
-                {resultado.representantes.map(({ idRepresentante, nombre, correo }) => (
-                  <tr key={idRepresentante}>
-                    <td>{nombre}</td>
-                    <td>{correo}</td>
-                    <td className="acciones">
-                      <Link
-                        className="boton-accion"
-                        to={`/representantes/${idRepresentante}/editar`}
-                        aria-label={`Editar representante ${nombre}`}
-                        title="Editar"
-                      >
-                        <i className="bi bi-pencil-square" aria-hidden="true" />
-                      </Link>{" "}
-                      <button
-                        type="button"
-                        className="boton-accion"
-                        onClick={() => confirmarEliminacion(idRepresentante)}
-                        disabled={eliminando}
-                        aria-label={`Eliminar representante ${nombre}`}
-                        title="Eliminar"
-                      >
-                        <i className="bi bi-trash-fill" aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        {resultado?.totalPaginas > 1 && (
-          <nav className="paginacion" aria-label="Paginación de representantes">
-            {Array.from({ length: resultado.totalPaginas }, (_, indice) => {
-              const pagina = indice + 1;
-              const actual = pagina === resultado.pagina;
-              return (
-                <button
-                  key={pagina}
-                  type="button"
-                  className={`pagina ${actual ? "pagina-activa" : ""}`}
-                  onClick={() => cargarPagina(pagina)}
-                  aria-current={actual ? "page" : undefined}
-                  disabled={eliminando}
-                >
-                  {pagina}
-                </button>
-              );
-            })}
-          </nav>
+            <ActionButton
+              onClick={() => setRevision((actual) => actual + 1)}
+            >
+              Reintentar
+            </ActionButton>
+          </div>
         )}
-      </div>
-    </section>
+
+        <DataTable
+          columns={columns}
+          rows={error ? [] : representantes}
+          keyField="idRepresentante"
+          loading={loading}
+          emptyMessage="No hay representantes registrados."
+        />
+
+        <TablePagination
+          pageNumber={pageNumber}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          onPageChange={cambiarPagina}
+          onPageSizeChange={cambiarTamanoPagina}
+        />
+      </ModulePanel>
+    </div>
   );
 }
 

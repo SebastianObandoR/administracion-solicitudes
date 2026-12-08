@@ -1,0 +1,126 @@
+.usuarios-page {
+  padding: 46px 52px;
+}
+
+.usuarios-page .crud-header {
+  border-left-width: 4px;
+  padding: 24px 20px;
+  margin-bottom: 22px;
+}
+
+.usuarios-page .crud-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.usuarios-page .crud-header-actions {
+  gap: 8px;
+}
+
+.usuarios-page .crud-button {
+  padding: 9px 14px;
+  font-size: 16px;
+}
+
+.usuarios-page .crud-button-round {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.usuarios-page .crud-row-actions {
+  gap: 8px;
+  justify-content: center;
+}
+
+.usuarios-page .crud-row-actions .crud-button-round {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.usuarios-page .crud-panel-header {
+  padding: 13px 16px;
+}
+
+.usuarios-page .crud-panel-header h2 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.usuarios-page .crud-panel-body {
+  padding: 14px;
+}
+
+form.usuarios-page .crud-panel-body {
+  padding: 22px;
+}
+
+.usuarios-page .crud-table {
+  width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
+}
+
+.usuarios-page .crud-table thead th,
+.usuarios-page .crud-table tbody td {
+  font-size: 13px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+.usuarios-page .crud-table thead th:last-child {
+  text-align: center;
+}
+
+.usuarios-page .crud-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.usuarios-page .crud-input {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.usuarios-page .crud-pagination {
+  padding-top: 14px;
+}
+
+.usuarios-page .crud-pagination-controls {
+  margin-inline: auto;
+}
+
+.usuarios-page .crud-page-button {
+  min-width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+
+@media (max-width: 900px) {
+  .usuarios-page {
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 800px) {
+  .usuarios-page .crud-header {
+    padding: 18px;
+  }
+
+  form.usuarios-page .crud-panel-body {
+    padding: 16px;
+  }
+}
+
+.usuarios-page .usuario-selector-estado {
+  width: 110px;
+  min-height: 34px;
+  padding: 7px 30px 7px 9px;
+  font-size: 13px;
+  border-radius: 3px;
+}
