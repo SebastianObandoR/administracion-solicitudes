@@ -50,7 +50,6 @@ builder.Services.AddScoped<IRepresentanteService, RepresentanteService>();
 
 builder.Services.AddSingleton<IPasswordEncryptionService, PasswordEncryptionService>();
 builder.Services.AddSingleton<IJwtService, JwtService>();
-builder.Services.AddRepresentantes();
 
 
 
