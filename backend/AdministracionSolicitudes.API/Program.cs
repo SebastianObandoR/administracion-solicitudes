@@ -18,7 +18,8 @@ if (jwtKey.Length < 32)
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
+builder.Services.AddSingleton<DbConnectionFactory>();
+builder.Services.AddSingleton<IDbConnectionFactory>(services => services.GetRequiredService<DbConnectionFactory>());
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
@@ -49,6 +50,7 @@ builder.Services.AddScoped<IRepresentanteService, RepresentanteService>();
 
 builder.Services.AddSingleton<IPasswordEncryptionService, PasswordEncryptionService>();
 builder.Services.AddSingleton<IJwtService, JwtService>();
+builder.Services.AddRepresentantes();
 
 
 
